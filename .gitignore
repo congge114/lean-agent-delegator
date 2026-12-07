@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.env
+.env.*
+.lean_codex_task.md
+.lean_claude_task.md
+.lean_agy_task.md
+.agy_codex_task.md
+tmp/
+.tmp/
+backups/
