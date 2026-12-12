@@ -52,21 +52,25 @@ Write or overwrite `.lean_codex_task.md` in the workspace root.
 
 ## 3. Batched Lean Execution
 
+- **Ask before launching (Codex model selection):** If the user did not explicitly specify a Codex model in the current turn, **ask the user which Codex model to use before launching** (you may offer available slugs from their local Codex config/catalog plus "use `~/.codex/config.toml` default", and optionally confirm `low` vs `medium` effort). If the user already specified a model, launch directly with `--model <slug>`.
+
 Consolidate all related Codex edits into **one single** call (disable memories/plugins/apps/browser_use and local `config.toml` MCP servers automatically via the launcher):
 
 ```bash
 node "$HOME/.claude/skills/claude-to-codex/scripts/codex-lean-exec.mjs" \
+  --model <user-selected-model> \
   --effort low \
   --task-file .lean_codex_task.md
 ```
 
 - **Effort tier:** Default `low` (Claude Code already finished the hard design). Escalate to `--effort medium` only for hard algorithms/concurrency/deep refactors. Never use `high`/`xhigh`/`max`/`ultra` unless explicitly requested.
-- **Optional overrides:** `--model <slug>` (defaults to `$LEAN_CODEX_MODEL` or `~/.codex/config.toml`), `--keep-mcp <name>` only when an external docs MCP is genuinely required.
+- **Model & optional overrides:** Pass `--model <slug>` with the user's chosen model (omit `--model` only if the user chooses `~/.codex/config.toml` default); pass `--keep-mcp <name>` only when an external docs MCP is genuinely required.
 - **Direct CLI fallback (if launcher is absent):**
   ```bash
   codex exec --ephemeral -s workspace-write \
     --disable memories --disable plugins --disable apps --disable browser_use \
     -c 'memories.use_memories=false' -c 'memories.generate_memories=false' \
+    -m <user-selected-model> \
     -c model_reasoning_effort="low" \
     "Read ONLY .lean_codex_task.md and apply the exact edits specified. Do not scan unrelated files. Run only Verify (at most 1 fix attempt), then summarize modified files and result in 3-6 lines."
   ```
