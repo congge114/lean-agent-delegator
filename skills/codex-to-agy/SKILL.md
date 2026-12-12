@@ -1,30 +1,30 @@
 ---
 name: codex-to-agy
-description: Trigger ONLY for huge-context cross-repo architecture synthesis, large multi-file specification/design audits, independent second-opinion reviews, or when the user explicitly asks Codex to delegate to Antigravity CLI (`agy`). Keep coding, file edits, debugging, tests, and routine exploration on Codex.
+description: Balanced, low-overhead delegation from Codex CLI to Antigravity CLI (`agy --print`). Trigger for large-context cross-repo/multi-doc synthesis, architecture & specification design/audits, independent second-opinion diff reviews, parallel bounded implementation slices, or when the user asks Codex to delegate to Antigravity (e.g., "交给 agy / 让 Antigravity 做").
 ---
 
-# Codex -> Antigravity CLI Lean Delegation SOP (High-Codex / Low-AGY)
+# Codex -> Antigravity CLI Balanced Lean Delegation SOP
 
-Keep **>= 80% of coding, debugging, testing, and routine repo work on Codex**. Call headless **Antigravity CLI (`agy --print`)** only for bounded huge-context synthesis, multi-document architecture analysis, or independent high-stakes review.
+Divide work **rationally by each agent's strengths**. Codex leads focused coding, debugging, and test iteration; headless **Antigravity CLI (`agy --print`)** handles large-context cross-repo synthesis, architecture planning/audits, independent second-opinion reviews, or bounded implementation slices via a compact Task Brief and lean flags.
 
 > **Anti-recursion rule:** Never invoke this skill if `LEAN_DELEGATOR_DEPTH >= 1` or you are currently executing a `.lean_*_task.md` Task Brief.
 
-## 1. Strict Routing Gate
+## 1. Balanced Strengths-Based Division
 
-### Keep on Codex (DO NOT call `agy`)
-- Routine coding, config changes, types/schemas, utilities, boilerplate, docs, bug fixes, unit tests, and normal single-module exploration.
-- Small post-delegation adjustments (`<= 30` lines): handle directly in Codex.
+### Best Handled Directly in Codex
+- Local focused coding, quick edits, debugging loops, unit tests, and minor post-delegation fixups (`<= 30` lines).
 
-### Delegate to Antigravity CLI ONLY when at least one holds
-1. **Huge-context cross-module or multi-doc synthesis** where offloading broad reading protects Codex's context budget.
-2. **Independent second-opinion architecture / diff review** (security, migrations, concurrency hazards) using read-only `--mode plan`.
-3. **Explicit user instruction** (e.g., "delegate this to Antigravity CLI") — pass a compact, deterministic Task Brief.
+### Best Delegated to Antigravity CLI (`agy`)
+1. **Large-context cross-module or multi-doc synthesis** (architecture plans, migration blueprints, broad codebase surveys) where Antigravity's long-context reasoning excels.
+2. **Independent second-opinion architecture / diff review** (security, migrations, concurrency hazards, release readiness) using read-only `--mode plan`.
+3. **Bounded implementation / documentation slices** where handing off a self-contained spec to `agy --mode accept-edits` speeds up delivery.
+4. **Explicit user instruction** (e.g., "delegate this to Antigravity" / "交给 agy 做") — pass a compact, deterministic Task Brief.
 
 ## 2. Compact Task Brief (`.lean_agy_task.md`)
 
 Write or overwrite `.lean_agy_task.md` in the workspace root.
-- **Forbidden:** Codex thinking traces, full chat history, redundant prose.
-- **Hard budget:** `<= 150` lines (~1500 tokens).
+- **Avoid bloat:** Do not dump Codex thinking traces, full chat history, or redundant prose.
+- **Budget:** `<= 150` lines (~1500 tokens).
 
 ```markdown
 ## Goal
@@ -45,9 +45,9 @@ Write or overwrite `.lean_agy_task.md` in the workspace root.
 
 ## 3. Batched Lean Execution
 
-Consolidate into **one** headless `agy --print` call (`--disable-slash-commands`, `--sandbox`, `--effort low`):
+Consolidate related work into **one** headless `agy --print` call (`--disable-slash-commands`, `--sandbox`, `--effort low`):
 
-- **Read-only review / synthesis (most common):**
+- **Read-only review / synthesis:**
   ```bash
   node "$HOME/.codex/skills/codex-to-agy/scripts/agy-lean-exec.mjs" \
     --mode plan \
@@ -61,7 +61,7 @@ Consolidate into **one** headless `agy --print` call (`--disable-slash-commands`
     --effort low \
     --task-file .lean_agy_task.md
   ```
-- **Effort & model:** Default `low`; escalate to `--effort medium` only for deep multi-module audits. Optional `--model <slug>` (defaults to `$LEAN_AGY_MODEL` or CLI default).
+- **Effort & model:** Use `low` by default; escalate to `--effort medium` for deep multi-module architecture audits or complex synthesis. Optional `--model <slug>` (defaults to `$LEAN_AGY_MODEL` or CLI default).
 - **Direct CLI fallback (if launcher is absent):**
   ```bash
   agy --print --mode plan --sandbox --disable-slash-commands --effort low --print-timeout 15m \
@@ -71,5 +71,5 @@ Consolidate into **one** headless `agy --print` call (`--disable-slash-commands`
 ## 4. Verification, Retry Cap (`<= 1`), and Cleanup
 
 1. Review the returned findings or `git diff` in Codex.
-2. **Hard retry cap = 1:** Handle minor follow-ups locally in Codex.
+2. **Hard retry cap = 1:** Handle minor follow-ups (`<= 30` lines) locally in Codex; retry with a minimal delta brief at most once for major drift.
 3. Delete `.lean_agy_task.md` once integrated and summarize concisely for the user.

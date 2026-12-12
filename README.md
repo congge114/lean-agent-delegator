@@ -2,22 +2,22 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A **High-Orchestrator / Low-Worker** multi-agent delegation skill suite for **Antigravity (`agy`) ↔ Claude Code (`claude`) ↔ OpenAI Codex (`codex`)**.
+A **balanced, low-overhead** multi-agent delegation skill suite for **Antigravity (`agy`) ↔ Claude Code (`claude`) ↔ OpenAI Codex (`codex`)**.
 
-Stop burning expensive secondary-agent quota on repo discovery, small edits, bloated MCP tool schemas, and recursive loops. Keep **>= 80% of planning, codebase reading, routine coding, and review on your primary orchestrator**, and invoke a secondary CLI agent **only when it genuinely counts** — with a compact `<= 150`-line Task Brief, stripped runtime overhead, hard turn/retry caps, and built-in anti-recursion protection.
+Divide work **rationally by each agent's strengths** — without burning quota on vague repo scanning, bloated MCP tool schemas, fragmented micro-calls, or recursive loops. Every pair combines clear role division with a compact `<= 150`-line Task Brief, stripped runtime overhead, interactive Codex model confirmation before launch, hard retry caps, and built-in anti-recursion protection.
 
 ---
 
 ## Full 6-Pair Delegation Matrix
 
-| Skill | Orchestrator (Lead, >=80% work) | Worker CLI (Lean Execution) | Best Delegated For | Native Install Dir |
+| Skill | Orchestrator (Lead) | Worker CLI (Lean Execution) | Best Delegated For | Native Install Dir |
 | --- | --- | --- | --- | --- |
-| [`agy-to-codex`](skills/agy-to-codex/SKILL.md) | **Antigravity** | `codex` (`codex-lean-exec.mjs`) | Complex core logic, deep multi-file refactors (`>=4` coupled modules), hard algorithms/concurrency | `~/.gemini/skills/agy-to-codex/` |
-| [`agy-to-claude`](skills/agy-to-claude/SKILL.md) | **Antigravity** | `claude` (`claude-lean-exec.mjs`) | Intricate cross-module refactors, complex frontend/UI architecture, subtle multi-layer fixes | `~/.gemini/skills/agy-to-claude/` |
+| [`agy-to-codex`](skills/agy-to-codex/SKILL.md) | **Antigravity** | `codex` (`codex-lean-exec.mjs`) | Substantive feature coding, multi-file edits/refactors, core business logic, algorithms/concurrency, test suites | `~/.gemini/skills/agy-to-codex/` |
+| [`agy-to-claude`](skills/agy-to-claude/SKILL.md) | **Antigravity** | `claude` (`claude-lean-exec.mjs`) | Feature coding, idiomatic multi-file refactors, frontend/UI architecture, multi-layer debugging, second-opinion reviews | `~/.gemini/skills/agy-to-claude/` |
 | [`claude-to-codex`](skills/claude-to-codex/SKILL.md) | **Claude Code** | `codex` (`codex-lean-exec.mjs`) | Heavy algorithms/systems/concurrency, deterministic multi-file core rewrites | `~/.claude/skills/claude-to-codex/` |
 | [`claude-to-agy`](skills/claude-to-agy/SKILL.md) | **Claude Code** | `agy` (`agy-lean-exec.mjs`) | Huge-context cross-repo synthesis, large architecture audits, independent second-opinion reviews | `~/.claude/skills/claude-to-agy/` |
-| [`codex-to-claude`](skills/codex-to-claude/SKILL.md) | **Codex** | `claude` (`claude-lean-exec.mjs`) | Complex UI/UX architecture, nuanced idiomatic refactors, high-stakes code review | `~/.codex/skills/codex-to-claude/` |
-| [`codex-to-agy`](skills/codex-to-agy/SKILL.md) | **Codex** | `agy` (`agy-lean-exec.mjs`) | Large-context repo/doc synthesis, independent architecture & release diff reviews | `~/.codex/skills/codex-to-agy/` |
+| [`codex-to-claude`](skills/codex-to-claude/SKILL.md) | **Codex** | `claude` (`claude-lean-exec.mjs`) | Frontend/UI architecture & polish, nuanced idiomatic refactors, high-stakes code reviews | `~/.codex/skills/codex-to-claude/` |
+| [`codex-to-agy`](skills/codex-to-agy/SKILL.md) | **Codex** | `agy` (`agy-lean-exec.mjs`) | Large-context repo/doc synthesis, architecture/release diff reviews, bounded implementation slices | `~/.codex/skills/codex-to-agy/` |
 
 ---
 
@@ -30,17 +30,18 @@ Stop burning expensive secondary-agent quota on repo discovery, small edits, blo
 | **Antigravity CLI** (`agy --print`) | [`bin/agy-lean-exec.mjs`](bin/agy-lean-exec.mjs) | `--print`, `--disable-slash-commands`, `--mode accept-edits` (or `plan` for read-only audits), `--sandbox`, `--effort low`, `--print-timeout 15m` |
 
 ### Built-in Anti-Recursion Guard (`LEAN_DELEGATOR_DEPTH`)
-Installing symmetric pairs (e.g. `agy-to-claude` + `claude-to-agy` or `claude-to-codex` + `codex-to-claude`) is completely safe:
+Installing symmetric pairs (e.g. `agy-to-codex` + `codex-to-agy`, `agy-to-claude` + `claude-to-agy`, or `claude-to-codex` + `codex-to-claude`) is completely safe:
 - Every launcher sets `LEAN_DELEGATOR_DEPTH=1` in the worker process environment.
 - If a worker attempts to invoke another delegator launcher, it **refuses immediately** before spawning a nested agent (preventing ping-pong quota burn). Pass `--allow-nested` only if you explicitly want nested delegation.
 
 ---
 
-## Core Design Rules Shared by All 6 Skills
+## Core Design Principles Shared by All 6 Skills
 
-1. **Strict Routing Gate:** Keep requirement breakdown, codebase search/reading, architecture, exact file/line localization, interface/type design, config edits, utilities, boilerplate, docs, `git diff` review, and clear changes `<= ~150` lines on the orchestrator.
-2. **Compact 6-Section Task Brief (`<= 150` lines):** Goal, Target Files & Exact Edits, Contracts & Edge Cases, 5–20 line Anchor Snippets, Do Not Touch, and 1 narrow Verify command. Never dump chain-of-thought or chat history.
-3. **Single Batched Call & Hard Retry Cap (`<= 1`):** Consolidate related edits into one call; fix `<= 30`-line post-delegation deviations locally on the orchestrator instead of re-invoking the worker; allow at most 1 delta retry for major drift.
+1. **Balanced Strengths-Based Routing:** Let each host handle what it excels at — upfront discovery/planning, tiny quick tweaks (`<= ~30` lines), and final review stay on the orchestrator, while substantive coding, UI work, algorithms, tests, or large-context audits are delegated cleanly to the best-fit worker.
+2. **Ask Before Launching Codex:** Codex-delegating skills ask which Codex model you want before launching unless you already specified one in your message.
+3. **Compact 6-Section Task Brief (`<= 150` lines):** Goal, Target Files & Exact Edits, Contracts & Edge Cases, 5–20 line Anchor Snippets, Do Not Touch, and 1 narrow Verify command. Never dump chain-of-thought or chat history.
+4. **Single Batched Call & Hard Retry Cap (`<= 1`):** Consolidate related edits into one call; fix `<= 30`-line post-delegation deviations locally on the orchestrator instead of re-invoking the worker; allow at most 1 delta retry for major drift.
 
 ---
 
@@ -53,10 +54,11 @@ Requirements: Node.js `>= 20` and whichever agent CLIs (`agy`, `claude`, `codex`
 node scripts/install.mjs --list
 
 # Install only the pairs you want (recommended)
-node scripts/install.mjs --skills agy-to-claude,claude-to-codex
+node scripts/install.mjs --skills codex-to-agy,codex-to-claude,agy-to-claude
 
 # Or install all skills for one orchestrator host (agy | claude | codex)
 node scripts/install.mjs --for agy
+node scripts/install.mjs --for codex
 node scripts/install.mjs --for claude
 
 # Or install the complete 6-pair matrix (+ optional ~/.codex/AGENTS.md Lean Worker discipline)
@@ -95,7 +97,7 @@ Every first-time installation backs up any pre-existing `SKILL.md` / `~/.codex/A
 
 ```bash
 # Uninstall specific skills
-node scripts/uninstall.mjs --skills agy-to-claude,claude-to-codex
+node scripts/uninstall.mjs --skills codex-to-agy,codex-to-claude
 
 # Uninstall everything and restore original pre-install files
 node scripts/uninstall.mjs --all
